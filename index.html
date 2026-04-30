@@ -290,7 +290,7 @@
   /* Quick reference */
   .reference {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 1px;
     background: var(--border);
     border: 1px solid var(--border);
@@ -396,6 +396,12 @@
       <div class="ref-endpoint">New Lead <code>POST /sales/lead</code></div>
       <div class="ref-endpoint">Follow Up <code>POST /sales/followup</code></div>
       <div class="ref-endpoint">Leads <code>GET /sales/leads</code></div>
+    </div>
+    <div class="ref-item">
+      <div class="ref-agent">Build Agent</div>
+      <div class="ref-endpoint">Task <code>POST /build</code></div>
+      <div class="ref-endpoint">Review <code>POST /build/review</code></div>
+      <div class="ref-endpoint">Fix Bug <code>POST /build/fix</code></div>
     </div>
   </div>
 

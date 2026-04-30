@@ -29,6 +29,12 @@ agents:
     follow_up_delay_hours: 24          # Hours before following up a lead
     max_follow_ups: 3
 
+  build:
+    enabled: false
+    port: 3004
+    # AI coding agent — generates code, fixes bugs, reviews PRs
+    # Hit POST /build with a task description to get code back
+
 integrations:
   anthropic_key: ""                     # Required — your Claude API key
   supabase_url: ""                      # Required — your Supabase project URL
