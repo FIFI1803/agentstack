@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "routes": [
+    {
+      "src": "/api/stacks",
+      "dest": "/api/stacks.js"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/dashboard/public/index.html"
+    }
+  ]
+}
