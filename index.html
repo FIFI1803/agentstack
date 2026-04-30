@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgentStack — Dashboard</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Syne:wght@400;700;800&display=swap');
+
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --border: #1e1e1e;
+    --accent: #00ff88;
+    --accent2: #ff6b35;
+    --text: #e8e8e8;
+    --muted: #555;
+    --online: #00ff88;
+    --offline: #333;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'JetBrains Mono', monospace;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Subtle grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,255,136,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,255,136,0.02) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 20px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-icon {
+    width: 32px;
+    height: 32px;
+    background: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    color: #000;
+    font-weight: 700;
+  }
+
+  .logo-text {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+
+  .logo-text span { color: var(--accent); }
+
+  .header-meta {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* Page title */
+  .page-header {
+    padding: 48px 0 32px;
+  }
+
+  .page-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 36px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    margin-bottom: 8px;
+  }
+
+  .page-subtitle {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* Stats bar */
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin-bottom: 40px;
+  }
+
+  .stat {
+    background: var(--surface);
+    padding: 20px 24px;
+  }
+
+  .stat-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .stat-label {
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* Stacks grid */
+  .section-label {
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .stacks-grid {
+    display: grid;
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin-bottom: 40px;
+  }
+
+  .stack-card {
+    background: var(--surface);
+    padding: 24px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 16px;
+    align-items: start;
+    transition: background 0.15s;
+    cursor: pointer;
+  }
+
+  .stack-card:hover { background: #161616; }
+
+  .stack-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    letter-spacing: -0.3px;
+  }
+
+  .stack-desc {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+
+  .agents-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .agent-badge {
+    font-size: 10px;
+    padding: 4px 10px;
+    border: 1px solid var(--border);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .agent-badge.active {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .agent-badge.inactive {
+    color: var(--muted);
+  }
+
+  .dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+  }
+
+  .dot.active { background: var(--accent); }
+  .dot.inactive { background: var(--muted); }
+
+  .stack-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-end;
+  }
+
+  .stack-slug {
+    font-size: 10px;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .kb-badge {
+    font-size: 10px;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 3px 8px;
+  }
+
+  /* Empty state */
+  .empty-state {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 48px;
+    text-align: center;
+  }
+
+  .empty-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--accent);
+  }
+
+  .empty-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 24px;
+    line-height: 1.6;
+  }
+
+  .cmd {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 12px 20px;
+    font-size: 12px;
+    color: var(--accent);
+    display: inline-block;
+    letter-spacing: 0.5px;
+  }
+
+  .cmd span { color: var(--muted); }
+
+  /* Quick reference */
+  .reference {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+
+  .ref-item {
+    background: var(--surface);
+    padding: 20px;
+  }
+
+  .ref-agent {
+    font-size: 10px;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+  }
+
+  .ref-endpoint {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .ref-endpoint code {
+    color: var(--text);
+    font-size: 10px;
+  }
+
+  /* Loading */
+  .loading {
+    font-size: 12px;
+    color: var(--muted);
+    padding: 32px;
+    text-align: center;
+  }
+
+  .blink {
+    animation: blink 1s step-end infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <header>
+    <div class="logo">
+      <div class="logo-icon">AS</div>
+      <div class="logo-text">Agent<span>Stack</span></div>
+    </div>
+    <div class="header-meta" id="time"></div>
+  </header>
+
+  <div class="page-header">
+    <div class="page-title">Control Tower</div>
+    <div class="page-subtitle">One framework. Every business. Unlimited agents.</div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat">
+      <div class="stat-value" id="stat-stacks">—</div>
+      <div class="stat-label">Active Stacks</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value" id="stat-agents">—</div>
+      <div class="stat-label">Total Agents</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value">$50</div>
+      <div class="stat-label">Est. Monthly Cost</div>
+    </div>
+  </div>
+
+  <div class="section-label">Deployed Stacks</div>
+
+  <div class="stacks-grid" id="stacks-container">
+    <div class="loading">Loading stacks<span class="blink">_</span></div>
+  </div>
+
+  <div class="section-label">Webhook Endpoints</div>
+
+  <div class="reference">
+    <div class="ref-item">
+      <div class="ref-agent">Support Agent</div>
+      <div class="ref-endpoint">Intake <code>POST /support</code></div>
+      <div class="ref-endpoint">Threads <code>GET /support/threads</code></div>
+      <div class="ref-endpoint">Health <code>GET /health</code></div>
+    </div>
+    <div class="ref-item">
+      <div class="ref-agent">Marketing Agent</div>
+      <div class="ref-endpoint">Generate <code>POST /marketing/generate</code></div>
+      <div class="ref-endpoint">Schedule <code>POST /marketing/schedule</code></div>
+      <div class="ref-endpoint">Queue <code>GET /marketing/queue</code></div>
+    </div>
+    <div class="ref-item">
+      <div class="ref-agent">Sales Agent</div>
+      <div class="ref-endpoint">New Lead <code>POST /sales/lead</code></div>
+      <div class="ref-endpoint">Follow Up <code>POST /sales/followup</code></div>
+      <div class="ref-endpoint">Leads <code>GET /sales/leads</code></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // Clock
+  function updateTime() {
+    document.getElementById('time').textContent = new Date().toLocaleTimeString();
+  }
+  updateTime();
+  setInterval(updateTime, 1000);
+
+  // Load stacks
+  async function loadStacks() {
+    try {
+      const res = await fetch('/api/stacks');
+      const { stacks } = await res.json();
+
+      const container = document.getElementById('stacks-container');
+      const totalAgents = stacks.reduce((acc, s) =>
+        acc + Object.values(s.agents).filter(Boolean).length, 0
+      );
+
+      document.getElementById('stat-stacks').textContent = stacks.length;
+      document.getElementById('stat-agents').textContent = totalAgents;
+
+      if (stacks.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-title">No stacks deployed yet</div>
+            <div class="empty-sub">Run the CLI to scaffold your first business agent stack.</div>
+            <div class="cmd"><span>$ </span>agentstack init my-business</div>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = stacks.map(stack => `
+        <div class="stack-card">
+          <div>
+            <div class="stack-name">${stack.name}</div>
+            <div class="stack-desc">${stack.description || 'No description set'}</div>
+            <div class="agents-row">
+              ${['support', 'marketing', 'sales'].map(agent => `
+                <div class="agent-badge ${stack.agents[agent] ? 'active' : 'inactive'}">
+                  <div class="dot ${stack.agents[agent] ? 'active' : 'inactive'}"></div>
+                  ${agent}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+          <div class="stack-actions">
+            <div class="stack-slug">${stack.slug}</div>
+            <div class="kb-badge">${stack.knowledge_base_files} kb files</div>
+          </div>
+        </div>
+      `).join('');
+
+    } catch (err) {
+      document.getElementById('stacks-container').innerHTML =
+        `<div class="loading" style="color:#ff6b35">Failed to load stacks — is the dashboard server running?</div>`;
+    }
+  }
+
+  loadStacks();
+  setInterval(loadStacks, 10000);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,37 @@
+# AgentStack Configuration Template
+# Copy this file and fill in your business details
+
+business:
+  name: "My Business"
+  description: "What your business does in one sentence"
+  tone: "friendly, professional"        # How agents should sound
+  niche: "your industry/niche"
+  website: "https://yourdomain.com"
+  contact_email: "you@yourdomain.com"
+
+agents:
+  support:
+    enabled: true
+    port: 3001
+    # Auto-replies to customer questions using your knowledge base
+    response_style: "helpful and concise"
+
+  marketing:
+    enabled: false
+    port: 3002
+    schedule: "0 9 * * *"              # Cron: daily at 9am
+    channels: []                        # ["instagram", "linkedin", "twitter"]
+    content_themes: []                  # ["tips", "behind-the-scenes", "product"]
+
+  sales:
+    enabled: false
+    port: 3003
+    follow_up_delay_hours: 24          # Hours before following up a lead
+    max_follow_ups: 3
+
+integrations:
+  anthropic_key: ""                     # Required — your Claude API key
+  supabase_url: ""                      # Required — your Supabase project URL
+  supabase_key: ""                      # Required — your Supabase anon key
+  gmail_enabled: false
+  # Add more integrations as needed
